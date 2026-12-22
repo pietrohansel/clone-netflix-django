@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Meu perfil — Hashflix</title>
+  <link rel="icon" href="favicon.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div data-nav></div>
+
+  <main class="container profile-page">
+    <div class="profile-head">
+      <div class="profile-avatar" id="avatar">P</div>
+      <div>
+        <h1 id="nome">Usuário</h1>
+        <p id="email">usuario@exemplo.com</p>
+      </div>
+      <div class="profile-actions">
+        <button class="btn btn-ghost" id="btn-editar">Editar perfil</button>
+        <button class="btn btn-red" id="btn-sair">Sair</button>
+      </div>
+    </div>
+
+    <form class="edit-form" id="form-editar">
+      <h3>Editar perfil</h3>
+      <div class="field">
+        <label for="novo-nome">Nome</label>
+        <input type="text" id="novo-nome" required>
+      </div>
+      <div class="field">
+        <label for="novo-email">E-mail</label>
+        <input type="email" id="novo-email" required>
+      </div>
+      <div style="display:flex;gap:10px;">
+        <button type="submit" class="btn btn-red">Salvar</button>
+        <button type="button" class="btn btn-ghost" id="btn-cancelar">Cancelar</button>
+      </div>
+    </form>
+
+    <div class="tabs">
+      <button data-tab="lista" class="active">Minha lista</button>
+      <button data-tab="historico">Já assisti</button>
+    </div>
+
+    <div class="movie-grid" id="grid"></div>
+    <p class="empty" id="vazio" style="display:none;padding:40px 0;"></p>
+  </main>
+
+  <script src="app.js"></script>
+  <script>
+    mountDemoBadge();
+
+    if (requireSession()) {
+      mountNav("perfil");
+
+      const grid = document.getElementById("grid");
+      const vazio = document.getElementById("vazio");
+      const form = document.getElementById("form-editar");
+      let aba = "lista";
+
+      function renderPerfil() {
+        const session = getSession();
+        document.getElementById("nome").textContent = session.name;
+        document.getElementById("email").textContent = session.email;
+        document.getElementById("avatar").textContent = initials(session.name);
+      }
+
+      function renderAba() {
+        const movies = (aba === "lista" ? getList() : getHistory()).map(byId).filter(Boolean);
+        if (!movies.length) {
+          grid.innerHTML = "";
+          vazio.style.display = "";
+          vazio.textContent = aba === "lista"
+            ? "Sua lista está vazia. Abra um título e toque em “+ Minha lista”."
+            : "Você ainda não assistiu nada. Dê um play em algum título do catálogo.";
+        } else {
+          vazio.style.display = "none";
+          grid.innerHTML = movies.map(cardHtml).join("");
+          bindCards(grid);
+        }
+      }
+
+      renderPerfil();
+      renderAba();
+
+      document.querySelectorAll("[data-tab]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          aba = btn.dataset.tab;
+          document.querySelectorAll("[data-tab]").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          renderAba();
+        });
+      });
+
+      document.getElementById("btn-editar").addEventListener("click", () => {
+        const session = getSession();
+        document.getElementById("novo-nome").value = session.name;
+        document.getElementById("novo-email").value = session.email;
+        form.classList.add("open");
+      });
+
+      document.getElementById("btn-cancelar").addEventListener("click", () => {
+        form.classList.remove("open");
+      });
+
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const nome = document.getElementById("novo-nome").value.trim();
+        const email = document.getElementById("novo-email").value.trim();
+        if (!nome || !email) {
+          toast("Preencha nome e e-mail.", "danger");
+          return;
+        }
+        setSession({ name: nome, email });
+        form.classList.remove("open");
+        renderPerfil();
+        mountNav("perfil");
+        toast("Perfil atualizado!");
+      });
+
+      document.getElementById("btn-sair").addEventListener("click", logout);
+    }
+  </script>
+</body>
+</html>

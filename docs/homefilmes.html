@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Início — Hashflix</title>
+  <link rel="icon" href="favicon.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div data-nav></div>
+
+  <header class="hero" id="hero"></header>
+
+  <main class="rows">
+    <section class="row" data-row="novo">
+      <h2>Novo na Hashflix</h2>
+      <div class="row-scroll" data-scroll="novo"></div>
+    </section>
+
+    <section class="row" data-row="alta">
+      <h2>Em Alta</h2>
+      <div class="row-scroll" data-scroll="alta"></div>
+    </section>
+
+    <section class="row" data-row="continuar">
+      <h2>Continuar assistindo</h2>
+      <div class="row-scroll" data-scroll="continuar"></div>
+    </section>
+
+    <section class="row" data-row="minha">
+      <h2>Minha lista</h2>
+      <div class="row-scroll" data-scroll="minha"></div>
+    </section>
+
+    <section class="row" data-row="series">
+      <h2>Séries e documentários</h2>
+      <div class="row-scroll" data-scroll="series"></div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+  <script>
+    mountDemoBadge();
+
+    if (requireSession()) {
+      mountNav("home");
+
+      const destaque = CATALOG[0];
+      const hero = document.getElementById("hero");
+      hero.style.backgroundImage = `url('${img(destaque.img, 1920)}')`;
+      hero.innerHTML = `
+        <div class="hero-inner">
+          <span class="hero-tag">H · ${escapeHtml(destaque.tag)}</span>
+          <h1>${escapeHtml(destaque.title)}</h1>
+          <div class="hero-meta">
+            <span class="match">${destaque.match}% relevante</span>
+            <span>${destaque.year}</span>
+            <span class="badge">${escapeHtml(destaque.age)}</span>
+            <span>${escapeHtml(destaque.meta)}</span>
+          </div>
+          <p>${escapeHtml(destaque.desc)}</p>
+          <div class="hero-actions">
+            <button class="btn btn-light" id="btn-play">▶ Assistir</button>
+            <a class="btn btn-ghost" href="detalhes.html?id=${encodeURIComponent(destaque.id)}">ℹ Mais informações</a>
+          </div>
+        </div>`;
+      document.getElementById("btn-play").addEventListener("click", () => openPlayer(destaque.id));
+
+      function renderAll() {
+        const novo = CATALOG.slice(0, 8);
+        const alta = [...CATALOG].sort((a, b) => b.match - a.match).slice(0, 8);
+        const continuar = getHistory().map(byId).filter(Boolean);
+        const minha = getList().map(byId).filter(Boolean);
+        const series = CATALOG.filter((m) => m.tag !== "FILME");
+
+        const rows = { novo, alta, continuar, minha, series };
+
+        Object.entries(rows).forEach(([key, movies]) => {
+          const section = document.querySelector(`[data-row="${key}"]`);
+          const scroll = document.querySelector(`[data-scroll="${key}"]`);
+          const hide = !movies.length;
+          section.style.display = hide ? "none" : "";
+          if (!hide) renderRow(scroll, movies);
+        });
+      }
+
+      renderAll();
+    }
+  </script>
+</body>
+</html>

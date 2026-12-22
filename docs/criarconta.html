@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Criar conta — Hashflix</title>
+  <link rel="icon" href="favicon.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="auth-wrap" id="auth-bg">
+    <div class="auth-card">
+      <a href="index.html" class="logo">HASHFLIX</a>
+      <h1>Criar conta</h1>
+
+      <div class="demo-note">
+        <strong>Demonstração:</strong> a conta é criada só no seu navegador, sem servidor.
+      </div>
+
+      <form id="form-cadastro" novalidate>
+        <div class="field">
+          <label for="nome">Nome</label>
+          <input type="text" id="nome" name="nome" placeholder="Seu nome" required>
+        </div>
+        <div class="field">
+          <label for="email">E-mail</label>
+          <input type="email" id="email" name="email" placeholder="exemplo@email.com" required>
+        </div>
+        <div class="field">
+          <label for="senha">Senha</label>
+          <input type="password" id="senha" name="senha" placeholder="Mínimo 6 caracteres" minlength="6" required>
+        </div>
+        <div class="field">
+          <label for="confirmacao">Confirmar senha</label>
+          <input type="password" id="confirmacao" name="confirmacao" placeholder="Digite novamente" minlength="6" required>
+        </div>
+        <button type="submit" class="btn btn-red btn-block">Criar conta</button>
+      </form>
+
+      <p class="hint">
+        Já tem uma conta? <a href="login.html">Entrar</a>.
+      </p>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    mountDemoBadge();
+    document.getElementById("auth-bg").style.backgroundImage =
+      `url('${img("1478720568477-152d9b164e26", 1600)}')`;
+
+    document.getElementById("form-cadastro").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const nome = document.getElementById("nome").value.trim();
+      const email = document.getElementById("email").value.trim();
+      const senha = document.getElementById("senha").value;
+      const confirmacao = document.getElementById("confirmacao").value;
+
+      if (!nome || !email) {
+        toast("Preencha nome e e-mail.", "danger");
+        return;
+      }
+      if (senha.length < 6) {
+        toast("A senha precisa ter pelo menos 6 caracteres.", "danger");
+        return;
+      }
+      if (senha !== confirmacao) {
+        toast("As senhas não conferem.", "danger");
+        return;
+      }
+
+      setSession({ name: nome, email });
+      toast("Conta criada com sucesso!");
+      setTimeout(() => (location.href = "homefilmes.html"), 300);
+    });
+  </script>
+</body>
+</html>

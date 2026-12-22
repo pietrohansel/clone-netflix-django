@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hashflix — Clone da Netflix</title>
+  <meta name="description" content="Clone didático da Netflix feito com Django. Demo estática no GitHub Pages.">
+  <link rel="icon" href="favicon.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div data-nav></div>
+
+  <header class="landing-hero" id="hero">
+    <div>
+      <h1>Filmes e séries da Hashtag, tudo em um só lugar.</h1>
+      <h2>Assista onde quiser. Cancele quando quiser.</h2>
+      <p>Quer começar? Coloque seu e-mail abaixo para acessar.</p>
+
+      <form class="landing-form" id="form-email">
+        <input type="email" id="email" placeholder="E-mail" aria-label="E-mail" required>
+        <button type="submit" class="btn btn-red">
+          Acessar <span aria-hidden="true">›</span>
+        </button>
+      </form>
+    </div>
+  </header>
+
+  <div class="container">
+    <section class="feature">
+      <div>
+        <h3>Aproveite na TV.</h3>
+        <p>Assista em Smart TVs, PlayStation, Xbox, Chromecast, Apple TV, aparelhos de Blu-ray e outros dispositivos.</p>
+      </div>
+      <div class="feature-media">
+        <img src="https://images.unsplash.com/photo-1593784991095-a205069470b6?auto=format&fit=crop&w=900&q=80" alt="TV na sala">
+      </div>
+    </section>
+
+    <section class="feature">
+      <div>
+        <h3>Baixe séries para assistir offline.</h3>
+        <p>Salve seus títulos favoritos e sempre tenha algo para assistir quando estiver sem internet.</p>
+      </div>
+      <div class="feature-media">
+        <img src="https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?auto=format&fit=crop&w=900&q=80" alt="Celular na mão">
+      </div>
+    </section>
+
+    <section class="feature">
+      <div>
+        <h3>Crie perfis para crianças.</h3>
+        <p>Deixe as crianças se aventurarem com seus personagens favoritos em um espaço feito só para elas — grátis com a sua assinatura.</p>
+      </div>
+      <div class="feature-media">
+        <img src="https://images.unsplash.com/photo-1544717297-fa95b6ee9643?auto=format&fit=crop&w=900&q=80" alt="Criança assistindo">
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span>© 2026 Hashflix — clone didático da Netflix</span>
+      <span>Feito com Python (Django)</span>
+      <span>Demo estática no GitHub Pages</span>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    mountDemoBadge();
+    createNav();
+
+    function createNav() {
+      // Na landing, a navbar mostra botão de entrar em vez do avatar
+      const host = document.querySelector("[data-nav]");
+      host.innerHTML = `
+        <nav class="nav">
+          <a href="index.html" class="nav-logo">Hashflix</a>
+          <div class="nav-right">
+            <a href="login.html" class="btn btn-red" style="padding:8px 18px;font-size:.85rem;">Entrar</a>
+          </div>
+        </nav>`;
+    }
+
+    document.getElementById("hero").style.backgroundImage =
+      `url('${img("1489599849927-2ee91cede3ba", 1920)}')`;
+
+    document.getElementById("form-email").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const email = document.getElementById("email").value.trim();
+      location.href = "login.html" + (email ? `?email=${encodeURIComponent(email)}` : "");
+    });
+  </script>
+</body>
+</html>

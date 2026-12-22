@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Detalhes — Hashflix</title>
+  <link rel="icon" href="favicon.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div data-nav></div>
+
+  <header class="detail-hero" id="detail-hero"></header>
+
+  <main class="container" style="padding-bottom:80px;">
+    <section class="episodes" id="episodios-section" style="display:none;">
+      <h2 style="font-size:1.4rem;margin:0 0 8px;">Episódios</h2>
+      <div id="episodios"></div>
+    </section>
+
+    <section style="margin-top:40px;">
+      <h2 style="font-size:1.25rem;margin:0 0 14px;">Relacionados</h2>
+      <div class="movie-grid" id="relacionados"></div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+  <script>
+    mountDemoBadge();
+
+    if (requireSession()) {
+      mountNav("");
+
+      const params = new URLSearchParams(location.search);
+      const movie = byId(params.get("id")) || CATALOG[0];
+      addHistory(movie.id);
+      document.title = `${movie.title} — Hashflix`;
+
+      const hero = document.getElementById("detail-hero");
+      hero.style.backgroundImage = `url('${img(movie.img, 1920)}')`;
+      hero.innerHTML = `
+        <div class="hero-inner">
+          <span class="hero-tag">H · ${escapeHtml(movie.tag)}</span>
+          <h1>${escapeHtml(movie.title)}</h1>
+          <div class="hero-meta">
+            <span class="match">${movie.match}% relevante</span>
+            <span>${movie.year}</span>
+            <span class="badge">${escapeHtml(movie.age)}</span>
+            <span>${escapeHtml(movie.meta)}</span>
+          </div>
+          <p>${escapeHtml(movie.desc)}</p>
+          <p style="color:#b3b3b3;font-size:.85rem;margin-top:-10px;">
+            Gêneros: ${movie.cats.map(escapeHtml).join(" · ")}
+          </p>
+          <div class="hero-actions">
+            <button class="btn btn-light" id="btn-play">▶ Assistir</button>
+            <button class="btn btn-ghost" id="btn-list">${getList().includes(movie.id) ? "✓ Na minha lista" : "+ Minha lista"}</button>
+          </div>
+        </div>`;
+
+      document.getElementById("btn-play").addEventListener("click", () => openPlayer(movie.id));
+
+      const btnList = document.getElementById("btn-list");
+      btnList.addEventListener("click", () => {
+        const added = toggleList(movie.id);
+        btnList.textContent = added ? "✓ Na minha lista" : "+ Minha lista";
+        toast(added ? "Adicionado à sua lista" : "Removido da sua lista");
+      });
+
+      if (movie.episodes && movie.episodes.length) {
+        document.getElementById("episodios-section").style.display = "";
+        document.getElementById("episodios").innerHTML = movie.episodes
+          .map(
+            (ep, i) => `
+              <div class="episode" data-play="${escapeHtml(movie.id)}">
+                <span class="num">${i + 1}</span>
+                <img class="thumb" src="${img(movie.img, 400)}" alt="">
+                <div class="ep-info">
+                  <strong>${escapeHtml(ep.t)}</strong>
+                  <span>${escapeHtml(ep.d)}</span>
+                </div>
+                <span class="dur">▶</span>
+              </div>`
+          )
+          .join("");
+
+        document.querySelectorAll("#episodios .episode").forEach((el) => {
+          el.addEventListener("click", () => openPlayer(el.dataset.play));
+        });
+      }
+
+      const related = [
+        ...CATALOG.filter((m) => m.id !== movie.id && m.cats.some((c) => movie.cats.includes(c))),
+        ...CATALOG.filter((m) => m.id !== movie.id && !m.cats.some((c) => movie.cats.includes(c))),
+      ].slice(0, 5);
+
+      const grid = document.getElementById("relacionados");
+      grid.innerHTML = related.map(cardHtml).join("");
+      bindCards(grid);
+    }
+  </script>
+</body>
+</html>

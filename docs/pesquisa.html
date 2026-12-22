@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pesquisa — Hashflix</title>
+  <link rel="icon" href="favicon.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div data-nav></div>
+
+  <main class="container">
+    <div class="search-hero">
+      <input type="search" id="q" placeholder="Pesquise por título, gênero ou tipo..." aria-label="Pesquisar">
+    </div>
+
+    <div class="grid-page" style="padding-top:10px;">
+      <h1 class="grid-title" id="titulo-resultados">Tudo <span>— 14 títulos</span></h1>
+      <div class="movie-grid" id="resultados"></div>
+      <p class="empty" id="vazio" style="display:none;padding:40px 0;">
+        Nenhum título encontrado. Tente outra busca.
+      </p>
+    </div>
+  </main>
+
+  <script src="app.js"></script>
+  <script>
+    mountDemoBadge();
+
+    if (requireSession()) {
+      mountNav("");
+
+      const params = new URLSearchParams(location.search);
+      const input = document.getElementById("q");
+      const grid = document.getElementById("resultados");
+      const titulo = document.getElementById("titulo-resultados");
+      const vazio = document.getElementById("vazio");
+
+      input.value = params.get("q") || "";
+
+      function render() {
+        const term = normalize(input.value.trim());
+        const results = term
+          ? CATALOG.filter((m) =>
+              normalize(m.title + " " + m.cats.join(" ") + " " + m.tag).includes(term)
+            )
+          : CATALOG;
+
+        grid.innerHTML = results.map(cardHtml).join("");
+        bindCards(grid);
+
+        titulo.innerHTML = term
+          ? `Resultados para "${escapeHtml(input.value.trim())}" <span>— ${results.length} títulos</span>`
+          : `Tudo <span>— ${results.length} títulos</span>`;
+        vazio.style.display = results.length ? "none" : "";
+      }
+
+      input.addEventListener("input", render);
+      render();
+    }
+  </script>
+</body>
+</html>
